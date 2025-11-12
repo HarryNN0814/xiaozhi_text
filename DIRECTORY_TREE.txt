@@ -1,0 +1,31 @@
+Folder PATH listing for volume DATA
+Volume serial number is 92B3-DA9F
+D:\MPC SERVER\XIAOZHI-ESP32-2.0.4\FW2.2.3_STABLE_HEAP_FIX
+|   BUILD_INFO.md
+|   CHANGELOG.md
+|   DIRECTORY_TREE.txt
+|   README.md
+|   xiaozhi-hilily-nguyentt-merged-v2.2.3.bin
+|   
++---docs
+|       BUGFIX_V2.2.3_HEAP_CORRUPTION.md
+|       CHANGELOG_V2.2.2.md
+|       FIRMWARE_V2.2.2_RELEASE_NOTES.md
+|       SERVER_PROTOCOL_RULES.md
+|       TEXT_INPUT_TEST_PLAN.md
+|       
+\---source_code
+    +---main
+    |   |   application.cc
+    |   |   application.h
+    |   |   
+    |   \---protocols
+    |           protocol.cc
+    |           
+    \---managed_components
+        \---78__esp-wifi-connect
+            |   wifi_configuration_ap.cc
+            |   
+            \---assets
+                    text_input.html
+                    

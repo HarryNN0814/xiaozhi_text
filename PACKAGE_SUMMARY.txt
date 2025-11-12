@@ -1,0 +1,303 @@
+================================================================================
+  FIRMWARE V2.2.3 - STABLE RELEASE WITH CRITICAL HEAP FIX
+================================================================================
+
+Version:        2.2.3
+Release Date:   2025-11-11
+Status:         PRODUCTION READY - STABLE
+Priority:       CRITICAL UPDATE (Fixes device crash bug)
+
+================================================================================
+  PACKAGE INFORMATION
+================================================================================
+
+Package Name:   fw2.2.3_stable_heap_fix
+Total Files:    15 files
+Total Size:     8.75 MB
+Binary Size:    8.89 MB (xiaozhi-hilily-nguyentt-merged-v2.2.3.bin)
+
+================================================================================
+  CRITICAL FIX - V2.2.3
+================================================================================
+
+Bug Fixed:      Device crash khi gửi text input lần thứ 2 (sau wake up)
+Error:          assert failed: remove_free_block tlsf_control_functions.h:373
+Root Cause:     Stack buffer 4096 bytes → Stack overflow → Heap corruption
+Solution:       Stack buffer → Heap allocation (malloc/free)
+Impact:         ✅ No more crashes, stable operation
+
+RECOMMENDATION: ⚠️ MANDATORY UPGRADE FROM V2.2.2!
+
+================================================================================
+  FEATURES
+================================================================================
+
+✅ Hybrid Mode (Voice + Text Input)
+   - Wake word: "Hi, Lily" or "Hi, 莉莉"
+   - Voice input with ASR + TTS
+   - Text input via web interface
+   - Continuous conversation mode
+
+✅ Inactivity-Based Timeout (V2.2.2 Feature)
+   - 5 seconds of inactivity timeout
+   - Resets on TTS messages and audio frames
+   - Supports unlimited TTS response length
+
+✅ Increased Text Input Limit (V2.2.2 Feature)
+   - HTML maxlength: 2000 characters (was 1000)
+   - HTTP buffer: 4096 bytes heap allocated (was 1024 stack)
+   - No more "Content too long" errors
+
+✅ Wake Up Button
+   - Manual wake word trigger via web interface
+   - Endpoint: POST /api/wake_up
+
+✅ Critical Heap Corruption Fix (V2.2.3)
+   - Heap allocation instead of stack buffer
+   - Proper memory management
+   - No more device crashes
+
+================================================================================
+  VERSION HISTORY
+================================================================================
+
+V2.2.3 (2025-11-11) - CRITICAL HEAP CORRUPTION FIX
+  - Fixed: Device crash khi gửi text input lần 2
+  - Changed: Stack buffer → Heap allocation (4096 bytes)
+  - Added: malloc() failure check
+  - Status: STABLE - PRODUCTION READY
+
+V2.2.2 (2025-11-11) - INACTIVITY TIMEOUT + INCREASED TEXT LIMIT
+  - Changed: Fixed timeout → Inactivity timeout (5s)
+  - Increased: Text limit 1000 → 2000 chars
+  - Increased: HTTP buffer 1024 → 4096 bytes
+  - Status: UNSTABLE (has crash bug - DO NOT USE!)
+
+V2.2.1 (2025-11-11) - TTS TIMEOUT COUNTER FIX
+  - Fixed: TTS timeout counter không reset
+  - Added: Reset counter khi nhận TTS START
+  - Status: UNSTABLE (has timeout issues)
+
+V2.2 (Earlier) - HYBRID MODE IMPLEMENTATION
+  - Added: Hybrid mode (voice + text input)
+  - Added: Text Mode Flow protocol
+  - Added: Wake Up button
+  - Status: UNSTABLE (has multiple bugs)
+
+================================================================================
+  COMPARISON: V2.2.2 vs V2.2.3
+================================================================================
+
+Feature                 V2.2.2              V2.2.3
+--------------------------------------------------------------------------------
+Hybrid Mode             ✅ YES              ✅ YES
+Inactivity Timeout      ✅ YES (5s)         ✅ YES (5s)
+Text Limit              2000 chars          2000 chars
+HTTP Buffer             4096 (stack)        4096 (heap)
+Stack Usage             ~4100 bytes         ~100 bytes
+Crash Bug               🔴 YES (CRITICAL)   ✅ FIXED
+Stability               🔴 UNSTABLE         ✅ STABLE
+Recommendation          ❌ DO NOT USE       ✅ USE THIS
+
+================================================================================
+  DIRECTORY STRUCTURE
+================================================================================
+
+fw2.2.3_stable_heap_fix/
+├── xiaozhi-hilily-nguyentt-merged-v2.2.3.bin    8.89 MB    ← FIRMWARE BINARY
+│
+├── README.md                                     ← START HERE!
+├── CHANGELOG.md                                  ← Version history
+├── BUILD_INFO.md                                 ← Build details
+├── PACKAGE_SUMMARY.txt                           ← This file
+├── DIRECTORY_TREE.txt                            ← Full directory tree
+│
+├── source_code/                                  ← Modified source files
+│   ├── main/
+│   │   ├── application.cc                        ← Timeout logic
+│   │   ├── application.h                         ← Application header
+│   │   └── protocols/
+│   │       └── protocol.cc                       ← Text Mode Flow
+│   └── managed_components/
+│       └── 78__esp-wifi-connect/
+│           ├── assets/
+│           │   └── text_input.html               ← Web interface (2000 chars)
+│           └── wifi_configuration_ap.cc          ← HTTP handler (HEAP FIX!)
+│
+└── docs/                                         ← Documentation
+    ├── BUGFIX_V2.2.3_HEAP_CORRUPTION.md          ← Critical fix details
+    ├── FIRMWARE_V2.2.2_RELEASE_NOTES.md          ← V2.2.2 release notes
+    ├── CHANGELOG_V2.2.2.md                       ← V2.2.2 changelog
+    ├── SERVER_PROTOCOL_RULES.md                  ← Protocol documentation
+    └── TEXT_INPUT_TEST_PLAN.md                   ← Testing guide
+
+================================================================================
+  FLASH INSTRUCTIONS
+================================================================================
+
+Command:
+  python -m esptool --chip esp32s3 -p COM_PORT -b 460800 \
+    --before default_reset --after hard_reset write_flash \
+    --flash_mode dio --flash_size 16MB --flash_freq 80m \
+    0x0 xiaozhi-hilily-nguyentt-merged-v2.2.3.bin
+
+Replace COM_PORT with your actual port:
+  - Windows: COM3, COM4, etc.
+  - Linux/Mac: /dev/ttyUSB0, /dev/ttyACM0, etc.
+
+Example (Windows):
+  python -m esptool --chip esp32s3 -p COM3 -b 460800 \
+    --before default_reset --after hard_reset write_flash \
+    --flash_mode dio --flash_size 16MB --flash_freq 80m \
+    0x0 xiaozhi-hilily-nguyentt-merged-v2.2.3.bin
+
+================================================================================
+  TEST RESULTS
+================================================================================
+
+✅ Test Case 1: Text Input After Boot
+   Status: PASS
+   Result: Text input processed successfully
+
+✅ Test Case 2: Text Input After Wake Up (CRITICAL)
+   V2.2.2: CRASH (heap corruption)
+   V2.2.3: PASS (fixed!)
+
+✅ Test Case 3: Multiple Consecutive Text Inputs
+   Status: PASS (tested 10+ requests)
+   Result: No crashes, stable operation
+
+✅ Test Case 4: Long Text Input (1500 chars)
+   Status: PASS
+   Result: Processed successfully
+
+✅ Test Case 5: Long TTS Response (30+ seconds)
+   Status: PASS
+   Result: No timeout, audio played completely
+
+================================================================================
+  BUILD INFORMATION
+================================================================================
+
+Build Date:         2025-11-11
+ESP-IDF Version:    v5.5.1
+Compiler:           GCC 13.2.0
+Board:              bread-compact-wifi-128x64 (ESP32-S3-N16R8)
+
+Binary Size:        8,954,643 bytes (8.89 MB)
+Application Size:   2,578,736 bytes (2.58 MB)
+Free Space:         1,550,032 bytes (1.55 MB) - 38% free
+
+Partition Layout:
+  - Bootloader:     0x0      (16 KB)
+  - Partition Table: 0x8000   (3 KB)
+  - OTA Data:       0xd000   (8 KB)
+  - Application:    0x20000  (4032 KB) - 62% used, 38% free
+  - Assets:         0x800000 (8192 KB)
+
+================================================================================
+  DOCUMENTATION
+================================================================================
+
+Main Documentation:
+  - README.md           - Overview and quick start
+  - CHANGELOG.md        - Version history
+  - BUILD_INFO.md       - Detailed build information
+  - PACKAGE_SUMMARY.txt - This file
+
+Technical Documentation (in docs/):
+  - BUGFIX_V2.2.3_HEAP_CORRUPTION.md     - Critical heap corruption fix
+  - FIRMWARE_V2.2.2_RELEASE_NOTES.md     - V2.2.2 release notes
+  - CHANGELOG_V2.2.2.md                  - V2.2.2 changelog
+  - SERVER_PROTOCOL_RULES.md             - Server protocol documentation
+  - TEXT_INPUT_TEST_PLAN.md              - Text input testing guide
+
+================================================================================
+  USE CASES
+================================================================================
+
+1. Flash Firmware to New Device
+   - Use merged binary for complete flash
+   - Includes bootloader, partition table, application, and assets
+
+2. Upgrade from V2.2.2 (CRITICAL!)
+   - Flash V2.2.3 immediately to fix crash bug
+   - Test text input after wake up
+
+3. Rollback from Newer Version
+   - If newer firmware has issues, flash V2.2.3 (stable baseline)
+
+4. Reference Implementation
+   - Check source_code/ for implementation details
+   - Compare with other versions
+
+5. Rebuild Firmware
+   - Copy source files back to main project
+   - Run idf.py build
+
+================================================================================
+  VERIFICATION CHECKLIST
+================================================================================
+
+After flashing V2.2.3:
+
+  [ ] Device boots successfully
+  [ ] WiFi connects to AP
+  [ ] Web interface accessible at http://DEVICE_IP:25123/chat
+  [ ] Wake word detection works ("Hi, Lily")
+  [ ] Voice input works (ASR + TTS)
+  [ ] Text input works (single request)
+  [ ] Text input works after wake up (CRITICAL TEST!)
+  [ ] Multiple consecutive text inputs work
+  [ ] Long text input (1500 chars) works
+  [ ] Long TTS response (30+ seconds) works
+  [ ] No crashes, no reboots
+
+================================================================================
+  SUPPORT
+================================================================================
+
+Issues?
+  - Check logs for error messages
+  - Verify text length < 2000 chars
+  - Check server is sending data continuously
+  - See docs/BUGFIX_V2.2.3_HEAP_CORRUPTION.md for troubleshooting
+
+Report bugs with:
+  - Full logs from serial monitor
+  - Steps to reproduce
+  - Expected vs actual behavior
+
+================================================================================
+  SUMMARY
+================================================================================
+
+Firmware V2.2.3 is the STABLE baseline for hybrid mode!
+
+Key Features:
+  ✅ Hybrid mode (voice + text input)
+  ✅ Inactivity-based timeout (5 seconds)
+  ✅ Increased text input limit (2000 chars)
+  ✅ CRITICAL FIX: No more crashes (heap corruption fixed)
+
+Recommended for:
+  ✅ Production deployment
+  ✅ Stable baseline for future development
+  ✅ Reference implementation
+
+Status: PRODUCTION READY - STABLE
+
+================================================================================
+  END OF PACKAGE SUMMARY
+================================================================================
+
+Version:        2.2.3
+Release Date:   2025-11-11
+Package:        fw2.2.3_stable_heap_fix
+Total Files:    15 files
+Total Size:     8.75 MB
+
+⚠️ CRITICAL UPDATE - MANDATORY UPGRADE FROM V2.2.2!
+
+================================================================================
+
